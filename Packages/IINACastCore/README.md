@@ -1,9 +1,16 @@
 # IINACastCore
 
 `IINACastCore` is the standalone Swift 6 control-plane package for IINA Cast.
-This first slice contains only the regenerated Cast V2 protobuf model and a
-bounded streaming frame codec. It deliberately contains no networking, JSON,
-or IINA UI integration.
+It contains the regenerated Cast V2 protobuf model, a bounded streaming frame
+codec, and an actor-owned TLS byte transport built on Network.framework. It
+deliberately contains no discovery, request correlation, JSON channel model,
+receiver/media commands, or IINA UI integration yet.
+
+The transport keeps connection state, framing, receive lifetime, and its
+bounded FIFO write queue under one actor. Its byte-connection and clock seams
+support deterministic tests without opening a socket. Chromecast TLS can use
+an explicit policy that defers receiver identity to the Cast V2 device-auth
+exchange; encryption alone must not be treated as authenticated device state.
 
 The package targets macOS 11 so it can later be integrated without raising
 IINA's current deployment target. Package integration into `iina.xcodeproj` is
