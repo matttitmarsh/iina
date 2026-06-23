@@ -31,5 +31,6 @@ let package = Package(
       name: "IINACastCoreTests",
       dependencies: ["IINACastCore"]
     ),
-  ]
+  ],
+  swiftLanguageModes: [.v6]
 )
