@@ -118,6 +118,9 @@ public actor CastTransport {
 
   public private(set) var state: CastTransportState = .idle
 
+  /// Test observability only: number of writes queued behind the active write.
+  var pendingWriteCountForTesting: Int { pendingWrites.count }
+
   private struct PendingWrite {
     let id: UUID
     let frame: Data
@@ -206,6 +209,14 @@ public actor CastTransport {
 
     guard state == .connecting else {
       throw CastTransportError.closed
+    }
+
+    // The byte connection can return normally even when this task was cancelled
+    // mid-start. Honor the cancellation before going ready or starting the
+    // receive loop, mirroring the failure-path handling above.
+    if Task.isCancelled {
+      await close()
+      throw CancellationError()
     }
 
     state = .ready
